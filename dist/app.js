@@ -7,7 +7,7 @@ let state=fresh(),storageOK=true;try{const raw=localStorage.getItem(KEY);if(raw)
 let current=null,mode=1,history=[],help=false,message='',errors=[];
 const types={bimaru:['Bimaru','▰'],nonogram:['Nonogramm','▦'],lights:['Lichter aus','✳'],network:['Lichterkette','⌁'],stars:['Sternenwende','✦'],ice:['Eisrutschen','◉'],slide:['Geschenkeschieben','▧']};
 const descriptions={ice:'Neu: schwere Eiswege für echte Tüftler.',slide:'Schiebe die Päckchen an ihren Platz.',lights:'Ein Tipp verändert benachbarte Laternen.',network:'Drehe Kabel und bring Licht ins Dunkel.',stars:'Eine Berührung verändert Zeile und Spalte.',bimaru:'Finde die Flotte zwischen den Zahlen.',nonogram:'Entdecke ein Bild, Feld für Feld.'};
-const featured=['ice','slide','lights','network','stars'];
+const featured=['slide','lights','network','stars','ice'];
 const gameLevels=type=>levels.filter(l=>l.type===type).sort((a,b)=>Number(Boolean(b.challenge))-Number(Boolean(a.challenge)));
 let selectedGame=null;
 const stars=()=>Object.values(state.levels).reduce((a,s)=>a+s.stars,0);

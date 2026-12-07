@@ -4,7 +4,7 @@ const levels=JSON.parse(fs.readFileSync('dist/levels.json'));const browser=await
 try{
  const page=await browser.newPage({viewport:{width:412,height:740},deviceScaleFactor:2.625,isMobile:true,hasTouch:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.GAME_URL || 'http://localhost:5173');await page.locator('.game-library').first().waitFor();
- assert.deepEqual(await page.locator('.library>.game-library [data-game]').evaluateAll(els=>els.map(el=>el.dataset.game)),['ice','slide','lights','network','stars']);
+ assert.deepEqual(await page.locator('.library>.game-library [data-game]').evaluateAll(els=>els.map(el=>el.dataset.game)),['slide','lights','network','stars','ice']);
  assert.equal(await page.locator('.classics').getAttribute('open'),null);
  await page.screenshot({path:'.playwright-mcp/library.png',scale:'css',fullPage:true});
  const readBoard=async id=>await page.evaluate(id=>JSON.parse(localStorage.getItem('little-harbour:v1')).levels[id].board,id);
