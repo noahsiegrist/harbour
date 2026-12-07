@@ -15,7 +15,11 @@ Browser scripts need the dev server, the Playwright dev dependency (`npm install
 
 ## Netlify
 
-Deploy this directory with `netlify.toml`, or upload `dist` via Netlify's manual deploy UI. There are no secrets. This prototype has not been published.
+Live: https://wiehnachts-raetsel.netlify.app
+
+The site is deployed from `dist` with `netlify.toml`. To publish updates from this linked checkout, run `npx netlify-cli deploy --prod --dir dist --no-build`. GitHub pushes do not yet trigger deployment automatically.
+
+Run the browser checks against production with `GAME_URL=https://wiehnachts-raetsel.netlify.app node scripts/check-library.mjs`.
 
 ## Add levels
 
