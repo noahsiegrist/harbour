@@ -6,13 +6,14 @@ let levels;try{const r=await fetch('./levels.json');if(!r.ok)throw Error();level
 let state=fresh(),storageOK=true;try{const raw=localStorage.getItem(KEY);if(raw)state=validateSave(JSON.parse(raw),levels)}catch{storageOK=false}
 let current=null,mode=1,history=[],help=false,message='',errors=[];
 const types={bimaru:['Bimaru','▰'],nonogram:['Nonogramm','▦'],lights:['Lichter aus','✳'],network:['Lichterkette','⌁'],stars:['Sternenwende','✦'],ice:['Eisrutschen','◉'],slide:['Geschenkeschieben','▧']};
-const descriptions={ice:'Ein Schubs. Bis zum nächsten Hindernis.',slide:'Schiebe die Päckchen an ihren Platz.',lights:'Ein Tipp verändert benachbarte Laternen.',network:'Drehe Kabel und bring Licht ins Dunkel.',stars:'Eine Berührung verändert Zeile und Spalte.',bimaru:'Finde die Flotte zwischen den Zahlen.',nonogram:'Entdecke ein Bild, Feld für Feld.'};
+const descriptions={ice:'Neu: schwere Eiswege für echte Tüftler.',slide:'Schiebe die Päckchen an ihren Platz.',lights:'Ein Tipp verändert benachbarte Laternen.',network:'Drehe Kabel und bring Licht ins Dunkel.',stars:'Eine Berührung verändert Zeile und Spalte.',bimaru:'Finde die Flotte zwischen den Zahlen.',nonogram:'Entdecke ein Bild, Feld für Feld.'};
 const featured=['ice','slide','lights','network','stars'];
-const gameLevels=type=>levels.filter(l=>l.type===type);
+const gameLevels=type=>levels.filter(l=>l.type===type).sort((a,b)=>Number(Boolean(b.challenge))-Number(Boolean(a.challenge)));
 let selectedGame=null;
 const stars=()=>Object.values(state.levels).reduce((a,s)=>a+s.stars,0);
 const finished=()=>levels.filter(l=>state.levels[l.id]?.stars>0).length;
-const unlocked=l=>Boolean(state.levels[l.id])||gameLevels(l.type).slice(0,gameLevels(l.type).findIndex(p=>p.id===l.id)).every(p=>state.levels[p.id]?.stars>0);
+const campaignLevels=l=>gameLevels(l.type).filter(p=>Boolean(p.challenge)===Boolean(l.challenge));
+const unlocked=l=>{const campaign=campaignLevels(l);return Boolean(state.levels[l.id])||campaign.slice(0,campaign.findIndex(p=>p.id===l.id)).every(p=>state.levels[p.id]?.stars>0)};
 const nextFor=type=>gameLevels(type).find(l=>unlocked(l)&&!state.levels[l.id]?.stars)||gameLevels(type)[0];
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false;toast('Speichern ist nicht möglich. Sichere deinen Spielstand, bevor du die Seite verlässt.')}}
@@ -31,7 +32,7 @@ function home(){
 }
 function openGame(type){
  if(!types[type])return;current=null;selectedGame=type;const ls=gameLevels(type);
- app.innerHTML=`<main class="shell level-picker">${header(true).replace('<button class="icon-btn" data-action="help" aria-label="Spielregeln">?</button>','')}<div class="play-title"><div class="eyebrow">${ls.length} kleine Herausforderungen</div><h1>${types[type][0]}</h1><p>${descriptions[type]}</p></div><div class="level-list">${ls.map((l,i)=>{const saved=state.levels[l.id],available=unlocked(l);return `<button class="level-row ${saved?.stars?'done':''}" data-level="${l.id}" ${available?'':'disabled'}><span class="level-number">${i+1}</span><span class="level-text"><strong>${l.title}</strong><small>${i<2?'Zum Aufwärmen':i<5?'Zum Knobeln':'Für Tüftler'}${saved&&!saved.stars?' · Angefangen':''}</small></span><span class="level-state">${saved?.stars?'★'.repeat(saved.stars):available?'Spielen':'Gesperrt'}</span></button>`}).join('')}</div><p class="save-note">Jedes gelöste Rätsel öffnet das nächste in diesem Spiel.</p></main>`;
+ app.innerHTML=`<main class="shell level-picker">${header(true).replace('<button class="icon-btn" data-action="help" aria-label="Spielregeln">?</button>','')}<div class="play-title"><div class="eyebrow">${ls.length} kleine Herausforderungen</div><h1>${types[type][0]}</h1><p>${descriptions[type]}</p></div><div class="level-list">${ls.map((l,i)=>{const saved=state.levels[l.id],available=unlocked(l);return `${type==='ice'&&(i===0||Boolean(ls[i-1].challenge)!==Boolean(l.challenge))?`<h2 class="campaign-heading">${l.challenge?'Schwere Eiswege':'Zum Aufwärmen'}</h2>`:''}<button class="level-row ${saved?.stars?'done':''}" data-level="${l.id}" ${available?'':'disabled'}><span class="level-number">${campaignLevels(l).findIndex(p=>p.id===l.id)+1}</span><span class="level-text"><strong>${l.title}</strong><small>${l.challenge?`Schwere Eiswege · mindestens ${l.minimumMoves} Züge`:l.type==='ice'?'Zum Aufwärmen':i<2?'Zum Aufwärmen':i<5?'Zum Knobeln':'Für Tüftler'}${saved&&!saved.stars?' · Angefangen':''}</small></span><span class="level-state">${saved?.stars?'★'.repeat(saved.stars):available?'Spielen':'Gesperrt'}</span></button>`}).join('')}</div><p class="save-note">${type==='ice'?'Schwere Eiswege und Aufwärmrunde werden unabhängig freigeschaltet.':'Jedes gelöste Rätsel öffnet das nächste in diesem Spiel.'}</p></main>`;
  window.scrollTo(0,0);
 }
 function start(id){const l=levels.find(l=>l.id===id);if(!l||!unlocked(l))return;current=l;selectedGame=l.type;state.current=id;if(!state.levels[id])state.levels[id]={board:initial(l),stars:0,moves:0,hints:0};history=[];help=false;mode=1;message='';errors=[];save();render();window.scrollTo(0,0)}

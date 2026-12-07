@@ -32,13 +32,14 @@ test('saved slide boards reject duplicate pieces and impossible permutations',()
  assert.ok(checkPuzzle(l,initial(l)).message.length>0);
 });
 
-test('eight levels of every game ship; every new sliding level is solvable',async()=>{
+test('published levels remain solvable, including expert ice routes',async()=>{
  const {readFile}=await import('node:fs/promises');const levels=JSON.parse(await readFile(new URL('../dist/levels.json',import.meta.url)));
- for(const type of ['bimaru','nonogram','lights','network','stars','ice','slide'])assert.equal(levels.filter(l=>l.type===type).length,8,type);
- assert.equal(new Set(levels.map(l=>l.id)).size,56);
+ for(const type of ['bimaru','nonogram','lights','network','stars','ice','slide'])assert.equal(levels.filter(l=>l.type===type).length,type==='ice'?16:8,type);
+ assert.equal(new Set(levels.map(l=>l.id)).size,64);
  for(const l of levels.filter(l=>['ice','slide'].includes(l.type))){
   assert.equal(solved(l,l.start),false,l.id);
   const route=l.type==='ice'?iceSolution(l,l.start):slideSolution(l.start);assert.ok(route?.length,l.id);
+  if(l.challenge){assert.equal(route.length,l.minimumMoves,l.id);assert.ok(route.length>=10,l.id)}
   let b=initial(l);for(const index of route)b=move(l,b,index);assert.equal(solved(l,b),true,l.id);
   if(l.type==='ice'){
    const seen=new Set([l.start.indexOf(1)]),queue=[l.start];

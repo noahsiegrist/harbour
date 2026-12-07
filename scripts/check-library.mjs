@@ -8,10 +8,12 @@ try{
  assert.equal(await page.locator('.classics').getAttribute('open'),null);
  await page.screenshot({path:'.playwright-mcp/library.png',scale:'css',fullPage:true});
  const readBoard=async id=>await page.evaluate(id=>JSON.parse(localStorage.getItem('little-harbour:v1')).levels[id].board,id);
- for(const type of ['ice','slide','lights','network','stars','bimaru','nonogram']){
+ for(const variant of ['ice','ice-expert','slide','lights','network','stars','bimaru','nonogram']){
+  const type=variant==='ice-expert'?'ice':variant;
   if(['bimaru','nonogram'].includes(type))await page.locator('.classics summary').tap();
-  await page.locator(`[data-game="${type}"]`).tap();const ls=levels.filter(l=>l.type===type),l=ls[0];
-  assert.equal(await page.locator('.level-row').count(),8);
+  await page.locator(`[data-game="${type}"]`).tap();const ls=levels.filter(l=>l.type===type&&Boolean(l.challenge)===(variant==='ice-expert')),l=ls[0];
+  if(type==='ice'){assert.equal(await page.locator('.level-row').first().getAttribute('data-level'),'ice-expert-1');assert.equal(await page.locator('[data-level="ice-1"]').isEnabled(),true);assert.equal(await page.locator('[data-level="ice-expert-1"]').isEnabled(),true)}
+  assert.equal(await page.locator('.level-row').count(),levels.filter(l=>l.type===type).length);
   assert.equal(await page.locator(`[data-level="${ls[1].id}"]`).isDisabled(),true);
   await page.locator(`[data-level="${l.id}"]`).tap();
   for(const width of [393,412])for(const height of [740,915]){
@@ -50,5 +52,5 @@ try{
   await page.getByRole('button',{name:'Zurück zur Reise',exact:true}).tap();assert.equal(await page.locator(`[data-level="${ls[1].id}"]`).isEnabled(),true);
   await page.getByRole('button',{name:'Zurück zur Reise',exact:true}).tap();
  }
- assert.deepEqual(errors,[]);console.log('Library browser checks passed: priority ordering, 8 levels per game, all 7 game wins, independent unlocks, touch, swipe, undo, hints, checks, save/reload, Pixel 8a layout.');
+ assert.deepEqual(errors,[]);console.log('Library browser checks passed: priority ordering, expert ice campaign, all 7 game wins, independent unlocks, touch, swipe, undo, hints, checks, save/reload, Pixel 8a layout.');
 }finally{await browser.close()}

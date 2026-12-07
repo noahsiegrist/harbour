@@ -1,6 +1,6 @@
 # Wiehnachts Rätsel
 
-A static, mobile-first Christmas puzzle collection with a German interface. Seven games with eight levels each (56 total): Eisrutschen, Geschenkeschieben, Lichter aus, Lichterkette, Sternenwende, Bimaru, and Nonograms. The five interactive games lead the library; the two paper-style games live under “Klassische Logikrätsel”.
+A static, mobile-first Christmas puzzle collection with a German interface. Seven games with 64 levels: 16 ice puzzles and eight levels in each other game: Eisrutschen, Geschenkeschieben, Lichter aus, Lichterkette, Sternenwende, Bimaru, and Nonograms. The five interactive games lead the library; the two paper-style games live under “Klassische Logikrätsel”.
 
 Each game unlocks independently in level order. Saved or completed levels remain available. Progress, best stars, hints and moves survive reloads. There is no account or backend.
 
@@ -20,6 +20,10 @@ Live: https://wiehnachts-raetsel.netlify.app
 The site is deployed from `dist` with `netlify.toml`. To publish updates from this linked checkout, run `npx netlify-cli deploy --prod --dir dist --no-build`. GitHub pushes do not yet trigger deployment automatically.
 
 Run the browser checks against production with `GAME_URL=https://wiehnachts-raetsel.netlify.app node scripts/check-library.mjs`.
+
+## Expert ice campaign
+
+Eight 6×6 expert ice puzzles require at least 10–19 moves. They appear first and unlock independently of the original eight warm-up puzzles. Existing boards and saves are preserved. `python3 scripts/harder-ice.py` reproducibly appends missing expert boards. Every reachable stop still has a path to the goal.
 
 ## Add levels
 
