@@ -1,4 +1,4 @@
-# Harbour
+# Wiehnachts Rätsel
 
 A static, mobile-first Christmas puzzle collection with a German interface. Seven games with eight levels each (56 total): Eisrutschen, Geschenkeschieben, Lichter aus, Lichterkette, Sternenwende, Bimaru, and Nonograms. The five interactive games lead the library; the two paper-style games live under “Klassische Logikrätsel”.
 
